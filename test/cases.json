@@ -1,0 +1,119 @@
+{
+  "about": "What both SDKs have to do in the same way. Each has tests that go through all of this.",
+  "queries": [
+    { "steps": [], "address": "orders" },
+    { "steps": [["select", "id", "title"], ["eq", "status", "open"], ["limit", 20], ["offset", 40], ["count"]], "address": "orders?status=eq.open&select=id%2Ctitle&limit=20&offset=40&count=true" },
+    { "steps": [["eq", "note", null], ["neq", "due", null]], "address": "orders?note=is.null&due=not.is.null" },
+    { "steps": [["neq", "paid", true], ["gt", "price", 9.5], ["gte", "price", 10], ["lt", "price", 20], ["lte", "price", 19]], "address": "orders?paid=neq.true&price=gt.9.5&price=gte.10&price=lt.20&price=lte.19" },
+    { "steps": [["like", "title", "*a b*"], ["ilike", "title", "*Größe&x=1*"]], "address": "orders?title=like.*a+b*&title=ilike.*Gr%C3%B6%C3%9Fe%26x%3D1*" },
+    { "steps": [["in", "title", ["a,b", "say \"hi\"\\", "c)"]], ["notIn", "id", [1, 2]], ["in", "id", []]], "address": "orders?title=in.%28%22a%2Cb%22%2C%22say+%5C%22hi%5C%22%5C%5C%22%2C%22c%29%22%29&id=not.in.%28%221%22%2C%222%22%29&id=in.%28%29" },
+    { "steps": [["order", "price", "desc"], ["order", "title"], ["order", "due", "asc", "first"], ["order", "note", "desc", "last"]], "address": "orders?order=price.desc%2Ctitle.asc%2Cdue.asc.nullsfirst%2Cnote.desc.nullslast" },
+    { "steps": [["eq", "order", 1], ["eq", "due-date", "x"], ["select", "order", "2nd, \"name\""], ["order", "it's"]], "address": "orders?%22order%22=eq.1&%22due-date%22=eq.x&select=%22order%22%2C%222nd%2C+%5C%22name%5C%22%22&order=%22it%27s%22.asc" }
+  ],
+  "lists": [
+    {
+      "about": "New, changed and deleted rows",
+      "steps": [["order", "stars", "desc"]],
+      "events": [
+        ["rows", { "key": ["id"], "rows": [{ "id": 2, "stars": null }, { "id": 1, "stars": 5 }, { "id": 3, "stars": 1 }], "has_more": false }],
+        ["row", { "row": { "id": 4, "stars": 5 } }],
+        ["row", { "row": { "id": 3, "stars": 9 } }],
+        ["gone", { "key": { "id": 2 } }],
+        ["gone", { "key": { "id": 77 } }]
+      ],
+      "shown": [3, 1, 4], "connects": 1
+    },
+    {
+      "about": "Without an order, by the key, which can have several columns",
+      "steps": [],
+      "events": [
+        ["rows", { "key": ["shop", "id"], "rows": [{ "shop": "a", "id": 2 }, { "shop": "b", "id": 1 }], "has_more": false }],
+        ["row", { "row": { "shop": "a", "id": 10 } }],
+        ["gone", { "key": { "shop": "b", "id": 1 } }]
+      ],
+      "shown": [2, 10], "connects": 1
+    },
+    {
+      "about": "A row that belongs after the end of a list with more rows isn't shown",
+      "steps": [["order", "stars"], ["limit", 2]],
+      "events": [
+        ["rows", { "key": ["id"], "rows": [{ "id": 1, "stars": 1 }, { "id": 2, "stars": 3 }], "has_more": true }],
+        ["row", { "row": { "id": 9, "stars": 4 } }],
+        ["row", { "row": { "id": 8, "stars": 2 } }]
+      ],
+      "shown": [1, 8], "connects": 1
+    },
+    {
+      "about": "When a place in a list with more rows gets free, only the server knows who takes it",
+      "steps": [["order", "stars"], ["limit", 2]],
+      "events": [
+        ["rows", { "key": ["id"], "rows": [{ "id": 1, "stars": 1 }, { "id": 2, "stars": 3 }], "has_more": true }],
+        ["gone", { "key": { "id": 1 } }]
+      ],
+      "again": [["rows", { "key": ["id"], "rows": [{ "id": 2, "stars": 3 }, { "id": 3, "stars": 4 }], "has_more": false }]],
+      "shown": [2, 3], "connects": 2
+    },
+    {
+      "about": "Fewer rows than asked for, but more after them",
+      "steps": [["order", "stars"], ["limit", 5]],
+      "events": [["rows", { "key": ["id"], "rows": [{ "id": 1, "stars": 1 }, { "id": 2, "stars": 3 }], "has_more": true }]],
+      "shown": [1, 2], "connects": 1
+    },
+    {
+      "about": "An enum's order is only known to the server. A change of another column stays in its place",
+      "steps": [["order", "mood"]],
+      "events": [
+        ["rows", { "key": ["id"], "rows": [{ "id": 1, "mood": "new" }, { "id": 2, "mood": "great" }, { "id": 3, "mood": "bad" }], "has_more": false }],
+        ["row", { "row": { "id": 2, "mood": "great", "body": "x" } }]
+      ],
+      "shown": [1, 2, 3], "connects": 1
+    },
+    {
+      "about": "A new row in such a list asks the server again",
+      "steps": [["order", "mood"]],
+      "events": [
+        ["rows", { "key": ["id"], "rows": [{ "id": 1, "mood": "new" }, { "id": 3, "mood": "bad" }], "has_more": false }],
+        ["row", { "row": { "id": 4, "mood": "great" } }]
+      ],
+      "again": [["rows", { "key": ["id"], "rows": [{ "id": 1, "mood": "new" }, { "id": 4, "mood": "great" }, { "id": 3, "mood": "bad" }], "has_more": false }]],
+      "shown": [1, 4, 3], "connects": 2
+    }
+  ],
+  "answers": [
+    { "about": "Reading goes on after a lost connection", "method": "read", "answers": [0, 0, 200], "sent": 3, "ends": "ok" },
+    { "about": "A change that may have been done isn't repeated", "method": "insert", "answers": [0, 200], "sent": 1, "ends": "no_connection" },
+    { "about": "Starting an agent is, because of its key", "method": "start", "answers": [0, 200], "sent": 2, "ends": "ok" },
+    { "about": "Too many requests: nothing was done, so all are repeated", "method": "insert", "answers": [429, 200], "retryAfter": 1, "sent": 2, "ends": "ok" },
+    { "about": "Nobody waits for minutes without knowing", "method": "read", "answers": [429, 200], "retryAfter": 900, "sent": 1, "ends": "rate_limited" },
+    { "about": "A busy project did nothing", "method": "insert", "answers": ["project_busy", 200], "retryAfter": 0, "sent": 2, "ends": "ok" },
+    { "about": "A proxy's error leaves open whether a change was done", "method": "insert", "answers": [503, 200], "sent": 1, "ends": "server_error" },
+    { "about": "Mistakes aren't repeated", "method": "read", "answers": ["column_not_found", 200], "sent": 1, "ends": "column_not_found" }
+  ],
+  "server": [
+    "rows can be added, read, changed and deleted",
+    "names that are hard for an address",
+    "each person only sees their own rows, also live",
+    "signing up with the code from the email",
+    "signing in with Google, in the browser and with its token",
+    "a changed password and address, and a deleted account",
+    "ten requests at once renew an ended session once",
+    "a renewal without an answer keeps the person signed in",
+    "a session that is over signs the person out and does nothing in their name",
+    "a request of one person is never sent as another one",
+    "a blocked person is signed out",
+    "a server acts for the person who sent it a token",
+    "files are uploaded, listed, read, replaced and deleted",
+    "a large file, one that is cancelled, and one that breaks off",
+    "agents run as the person who starts them, and once for each key",
+    "a run can be waited for, cancelled and tried again",
+    "jobs are done by a worker, and waited for",
+    "a job that fails says why and is tried again",
+    "jobs that the server gets are checked",
+    "live lists follow rows, files, runs and jobs with one connection",
+    "a wrong live query fails alone",
+    "signing out empties a live list, and signing in fills it",
+    "a live list goes on after the server was away, without a row missing",
+    "more than ten live lists",
+    "no error says a token or a key"
+  ]
+}

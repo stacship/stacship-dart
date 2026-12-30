@@ -1,0 +1,77 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Lunch",
+      "status": "open",
+      "history": [
+        "open",
+        "2nd"
+      ],
+      "color": null,
+      "amount": 3,
+      "price": 12.0,
+      "tax": 2.4,
+      "rate": 1,
+      "rates": [
+        1,
+        2.5
+      ],
+      "paid": false,
+      "tags": [
+        "a",
+        "b"
+      ],
+      "grid": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "place": {
+        "street": "Main St",
+        "number": 5
+      },
+      "details": {
+        "hot": true
+      },
+      "notes": [
+        1,
+        null
+      ],
+      "due": "2027-01-01",
+      "created_at": "2027-01-01T10:00:00.5+00:00",
+      "item": [
+        "2027-01-01T10:00:00+00:00"
+      ],
+      "seen_at": null
+    },
+    {
+      "id": 2,
+      "title": "Dinner",
+      "status": "open",
+      "history": null,
+      "color": null,
+      "amount": 1,
+      "price": 9.5,
+      "tax": 1.9,
+      "rate": null,
+      "rates": [],
+      "paid": false,
+      "tags": [],
+      "grid": null,
+      "place": null,
+      "details": null,
+      "notes": null,
+      "due": null,
+      "created_at": "2027-01-02T10:00:00+00:00",
+      "item": [],
+      "seen_at": null
+    }
+  ],
+  "has_more": false
+}
